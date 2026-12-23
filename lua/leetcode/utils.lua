@@ -19,12 +19,13 @@ end
 
 ---@param title_slug string
 ---@param lang lc.lang
+---@return integer|nil, lc.ui.Question|nil
 function utils.detect_duplicate_question(title_slug, lang)
     local tabs = utils.question_tabs()
 
     for _, q in ipairs(tabs) do
         if title_slug == q.question.q.title_slug and lang == q.question.lang then
-            return q.tabpage
+            return q.tabpage, q.question
         end
     end
 end
@@ -52,8 +53,9 @@ function utils.question_tabp(q)
     end
 end
 
----@return lc.ui.Question
-function utils.curr_question()
+---@param silent? boolean
+---@return lc.ui.Question|nil, integer|nil
+function utils.curr_question(silent)
     local tabp = vim.api.nvim_get_current_tabpage()
     local tabs = utils.question_tabs()
 
@@ -62,7 +64,7 @@ function utils.curr_question()
     end, tabs)[1] or {}
     if tab.question then
         return tab.question, tabp
-    else
+    elseif not silent then
         log.error("No current question found")
     end
 end

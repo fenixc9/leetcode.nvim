@@ -14,6 +14,10 @@ arguments.tags = {
     status = { "ac", "notac", "todo" },
 }
 
+arguments.playlist_step = {
+    status = { "ac", "notac", "todo" },
+}
+
 arguments.random = {
     difficulty = { "easy", "medium", "hard" },
     status = { "ac", "notac", "todo" },

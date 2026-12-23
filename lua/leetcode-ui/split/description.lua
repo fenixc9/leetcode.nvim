@@ -64,6 +64,18 @@ function Description:mount()
         log.error("image.nvim not found but `image_support` is enabled")
     end
 
+    local keys = config.user.keys
+    if keys.next_question and keys.next_question ~= "" then
+        self:map("n", keys.next_question, function()
+            require("leetcode.command").next_question()
+        end)
+    end
+    if keys.prev_question and keys.prev_question ~= "" then
+        self:map("n", keys.prev_question, function()
+            require("leetcode.command").prev_question()
+        end)
+    end
+
     self:draw()
     self:autocmds()
     return self
@@ -106,10 +118,14 @@ function Description:draw_imgs()
     end
 end
 
-function Description:toggle_stats()
-    self.show_stats = not self.show_stats
+function Description:refresh()
     self:populate()
     self:draw()
+end
+
+function Description:toggle_stats()
+    self.show_stats = not self.show_stats
+    self:refresh()
 end
 
 ---@private
@@ -122,6 +138,19 @@ function Description:populate()
 
     header:append(self.question.cache.link or "", "leetcode_alt")
     header:endgrp()
+
+    local playlist = require("leetcode.playlist")
+    local pl_info = playlist.info_for(q.title_slug)
+    if pl_info then
+        header:append(pl_info.name, "leetcode_info")
+        header:append((" [%d/%d]"):format(pl_info.index, pl_info.total), "leetcode_normal")
+        header:append((" %s "):format(config.icons.bar))
+        header:append(
+            ("%s %d/%d"):format(config.icons.status.ac, pl_info.solved, pl_info.total),
+            "leetcode_easy"
+        )
+        header:endgrp()
+    end
 
     header:insert(Padding(1))
 

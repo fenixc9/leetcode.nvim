@@ -5,8 +5,11 @@ local question_picker = require("leetcode.picker.question")
 local picker = require("snacks.picker")
 
 ---@param questions lc.cache.Question[]
-return function(questions, opts)
+return function(questions, opts, ctx)
     local items = question_picker.items(questions, opts)
+    local playlist_questions = vim.tbl_map(function(item)
+        return item.value
+    end, items)
     local finder_items = {}
     local completed = false
 
@@ -32,7 +35,7 @@ return function(questions, opts)
             end, item.item.entry)
             return ret
         end,
-        title = t("Select a Question"),
+        title = question_picker.title(ctx),
         layout = {
             preset = "select",
             preview = false,
@@ -43,13 +46,17 @@ return function(questions, opts)
         },
         actions = {
             confirm = function(p, item)
-                if completed then
+                if completed or not item then
                     return
                 end
                 completed = true
                 p:close()
                 vim.schedule(function()
-                    question_picker.select(item.item.value)
+                    question_picker.select(
+                        item.item.value,
+                        nil,
+                        question_picker.playlist_ctx(playlist_questions, ctx)
+                    )
                 end)
             end,
         },

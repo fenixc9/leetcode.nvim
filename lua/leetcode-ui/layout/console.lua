@@ -43,20 +43,33 @@ function ConsoleLayout:mount()
 
     ConsoleLayout.super.mount(self)
 
-    self:set_keymaps({
-        [keys.reset_testcases] = function()
+    local user_keys = config.user.keys
+    local keymaps = {
+        [user_keys.reset_testcases] = function()
             self.testcase:reset()
         end,
-        [keys.use_testcase] = function()
+        [user_keys.use_testcase] = function()
             self:use_testcase()
         end,
-        [keys.focus_testcases] = function()
+        [user_keys.focus_testcases] = function()
             self.testcase:focus()
         end,
-        [keys.focus_result] = function()
+        [user_keys.focus_result] = function()
             self.result:focus()
         end,
-    })
+    }
+    if user_keys.next_question and user_keys.next_question ~= "" then
+        keymaps[user_keys.next_question] = function()
+            require("leetcode.command").next_question()
+        end
+    end
+    if user_keys.prev_question and user_keys.prev_question ~= "" then
+        keymaps[user_keys.prev_question] = function()
+            require("leetcode.command").prev_question()
+        end
+    end
+
+    self:set_keymaps(keymaps)
 end
 
 function ConsoleLayout:run(submit)

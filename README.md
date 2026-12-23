@@ -131,6 +131,12 @@ To see full configuration types see [template.lua](./lua/leetcode/config/templat
         show_stats = true, ---@type boolean
     },
 
+    playlist = {
+        replace_tab = true, ---@type boolean
+        wrap = false, ---@type boolean
+        skip_paid = true, ---@type boolean
+    },
+
     ---@type lc.picker
     picker = { provider = nil },
 
@@ -153,6 +159,8 @@ To see full configuration types see [template.lua](./lua/leetcode/config/templat
         use_testcase = "U", ---@type string
         focus_testcases = "H", ---@type string
         focus_result = "L", ---@type string
+        next_question = "]q", ---@type string|string[]|false
+        prev_question = "[q", ---@type string|string[]|false
     },
 
     ---@type lc.highlights
@@ -373,6 +381,23 @@ image_support = true,
 - `daily` opens the question of today problem
 
 - `list` opens a picker with all available leetcode problems
+
+- `next` switches to the next question in the active playlist (supports optional `status=todo|notac|ac`)
+
+- `prev` switches to the previous question in the active playlist (supports optional `status=todo|notac|ac`)
+
+- `playlist` manages the active question playlist (automatically activated when selecting from `hot100`, `company`, `tags`, or `list`)
+  - `open` reopens the current playlist picker (same as `Leet playlist`)
+
+  - `resume` opens the current question of the active/saved playlist
+
+  - `next` same as `Leet next`
+
+  - `prev` same as `Leet prev`
+
+  - `status` displays current playlist progress
+
+  - `clear` exits playlist mode
 
 - `open` opens the current question in a default browser
 

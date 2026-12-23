@@ -42,12 +42,15 @@ local theme = require("telescope.themes").get_dropdown({
 })
 
 ---@param questions lc.cache.Question[]
-return function(questions, opts)
+return function(questions, opts, ctx)
     local items = question_picker.items(questions, opts)
+    local playlist_questions = vim.tbl_map(function(item)
+        return item.value
+    end, items)
 
     pickers
         .new(theme, {
-            prompt_title = t("Select a Question"),
+            prompt_title = question_picker.title(ctx),
             finder = finders.new_table({
                 results = items,
                 entry_maker = entry_maker,
@@ -62,7 +65,7 @@ return function(questions, opts)
                     end
                     question_picker.select(selection.value, function()
                         actions.close(prompt_bufnr)
-                    end)
+                    end, question_picker.playlist_ctx(playlist_questions, ctx))
                 end)
                 return true
             end,

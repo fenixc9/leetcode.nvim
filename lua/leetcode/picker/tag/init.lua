@@ -37,7 +37,8 @@ end
 
 ---@param tags string[]
 ---@param opts? table<string, string[]>
-function P.open_questions(tags, opts)
+---@param name? string
+function P.open_questions(tags, opts, name)
     local problems = require("leetcode.cache.problemlist").get()
     local spinner = require("leetcode.logger.spinner"):start("fetching tagged questions", "points")
 
@@ -62,7 +63,11 @@ function P.open_questions(tags, opts)
         end
 
         spinner:success(("Found %d questions"):format(#filtered))
-        Picker.question(filtered, opts or {})
+        local playlist = require("leetcode.playlist")
+        local base_name = name or table.concat(tags, ", ")
+        Picker.question(filtered, opts or {}, {
+            name = playlist.format_name(base_name, opts),
+        })
     end)
 end
 
@@ -73,7 +78,7 @@ function P.select(selection, close, opts)
     if close then
         close()
     end
-    P.open_questions({ selection.slug }, opts)
+    P.open_questions({ selection.slug }, opts, selection.translated_name or selection.name)
 end
 
 return P

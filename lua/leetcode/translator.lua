@@ -66,6 +66,12 @@ local translate = {
     ["max streak"] = "连续提交",
     ["more challenges"] = "更多挑战",
     ["session"] = "进度",
+    ["playlist"] = "题单",
+    ["no active playlist"] = "当前没有激活的题单",
+    ["exited playlist mode"] = "已退出题单模式",
+    ["already at the first question"] = "已经是题单第一题",
+    ["already at the last question"] = "已经是题单最后一题",
+    ["no matching question found in playlist"] = "题单中没有符合条件的题目",
 
     -- difficulty
     ["all"] = "所有",

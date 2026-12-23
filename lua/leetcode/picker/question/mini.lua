@@ -5,8 +5,11 @@ local question_picker = require("leetcode.picker.question")
 local picker = require("mini.pick")
 
 ---@param questions lc.cache.Question[]
-return function(questions, opts)
+return function(questions, opts, ctx)
     local question_items = question_picker.items(questions, opts)
+    local playlist_questions = vim.tbl_map(function(item)
+        return item.value
+    end, question_items)
     local ns_id = vim.api.nvim_create_namespace("MiniPick LeetCode Questions Picker")
     local finder_items = {}
     local completed = false
@@ -23,15 +26,19 @@ return function(questions, opts)
     local res = picker.start({
         source = {
             items = finder_items,
-            name = t("Select a Question"),
+            name = question_picker.title(ctx),
 
             choose = function(item)
-                if completed then
+                if completed or not item then
                     return
                 end
                 completed = true
                 vim.schedule(function()
-                    question_picker.select(item.item.value)
+                    question_picker.select(
+                        item.item.value,
+                        nil,
+                        question_picker.playlist_ctx(playlist_questions, ctx)
+                    )
                 end)
             end,
             show = function(buf_id, items)

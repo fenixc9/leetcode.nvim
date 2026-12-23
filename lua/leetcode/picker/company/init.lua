@@ -61,7 +61,9 @@ function P.select(selection, close)
         end)
 
         local question_picker = require("leetcode.picker")
-        question_picker.question(company_questions, {})
+        question_picker.question(company_questions, {}, {
+            name = selection.name,
+        })
     end)
 end
 

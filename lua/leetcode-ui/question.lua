@@ -319,20 +319,32 @@ function Question:handle_mount()
     return self
 end
 
-function Question:mount()
-    local tabp = utils.detect_duplicate_question(self.cache.title_slug, config.lang)
+---@param on_mount? fun(q: lc.ui.Question)
+function Question:mount(on_mount)
+    local tabp, existing_q = utils.detect_duplicate_question(self.cache.title_slug, config.lang)
     if tabp then
-        return pcall(vim.api.nvim_set_current_tabpage, tabp)
+        pcall(vim.api.nvim_set_current_tabpage, tabp)
+        if existing_q and existing_q.description and existing_q.description.visible then
+            existing_q.description:refresh()
+        end
+        if on_mount then
+            on_mount(existing_q or self)
+        end
+        return existing_q or self
     end
 
     local q = api_question.by_title_slug(self.cache.title_slug)
     if not q or q.is_paid_only and not config.auth.is_premium then
-        return log.warn("Question is for premium users only")
+        log.warn("Question is for premium users only")
+        return nil
     end
     self.q = q
 
     if self:snippet() then
         self:handle_mount()
+        if on_mount then
+            on_mount(self)
+        end
     else
         local msg = ("Snippet for `%s` not found. Select a different language"):format(self.lang)
         log.warn(msg)
@@ -341,6 +353,9 @@ function Question:mount()
         picker.language(self, function(slug)
             self.lang = slug
             self:handle_mount()
+            if on_mount then
+                on_mount(self)
+            end
         end)
     end
 

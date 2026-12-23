@@ -27,7 +27,10 @@ function cmd.problems(options)
 
     local p = require("leetcode.cache.problemlist").get()
     local picker = require("leetcode.picker")
-    picker.question(p, options)
+    local playlist = require("leetcode.playlist")
+    picker.question(p, options, {
+        name = playlist.format_name(t("Problems"), options),
+    })
 end
 
 ---@param options? table<string, string[]>
@@ -181,12 +184,14 @@ function cmd.company()
     picker.company()
 end
 
-function cmd.hot100()
+---@param options? table<string, string[]>
+function cmd.hot100(options)
     require("leetcode.utils").auth_guard()
 
     local problems_api = require("leetcode.api.problems")
     local problemlist = require("leetcode.cache.problemlist")
     local picker = require("leetcode.picker")
+    local playlist = require("leetcode.playlist")
 
     problems_api.hot100(function(questions, err)
         if err then
@@ -199,16 +204,49 @@ function cmd.hot100()
         end
 
         local cached = problemlist.get()
-        local questions = vim.tbl_filter(function(q)
+        local hot_questions = vim.tbl_filter(function(q)
             return slug_order[q.title_slug] ~= nil
         end, cached)
 
-        table.sort(questions, function(a, b)
+        table.sort(hot_questions, function(a, b)
             return slug_order[a.title_slug] < slug_order[b.title_slug]
         end)
 
-        picker.question(questions, {})
+        picker.question(hot_questions, options or {}, {
+            name = playlist.format_name("Hot 100", options),
+        })
     end)
+end
+
+---@param options? table<string, string[]>
+function cmd.next_question(options)
+    require("leetcode.utils").auth_guard()
+    require("leetcode.playlist").next(options)
+end
+
+---@param options? table<string, string[]>
+function cmd.prev_question(options)
+    require("leetcode.utils").auth_guard()
+    require("leetcode.playlist").prev(options)
+end
+
+function cmd.playlist()
+    require("leetcode.utils").auth_guard()
+    require("leetcode.playlist").open_picker()
+end
+
+function cmd.playlist_resume()
+    require("leetcode.utils").auth_guard()
+    require("leetcode.playlist").resume()
+end
+
+function cmd.playlist_status()
+    require("leetcode.utils").auth_guard()
+    require("leetcode.playlist").status()
+end
+
+function cmd.playlist_clear()
+    require("leetcode.playlist").clear()
 end
 
 function cmd.start_with_cmd()
@@ -673,7 +711,33 @@ cmd.commands = {
     --     },
     --     update = { cmd.update_sessions },
     -- },
-    hot100 = { cmd.hot100 },
+    hot100 = {
+        cmd.hot100,
+        _args = arguments.list,
+    },
+    next = {
+        cmd.next_question,
+        _args = arguments.playlist_step,
+    },
+    prev = {
+        cmd.prev_question,
+        _args = arguments.playlist_step,
+    },
+    playlist = {
+        cmd.playlist,
+        open = { cmd.playlist },
+        resume = { cmd.playlist_resume },
+        next = {
+            cmd.next_question,
+            _args = arguments.playlist_step,
+        },
+        prev = {
+            cmd.prev_question,
+            _args = arguments.playlist_step,
+        },
+        status = { cmd.playlist_status },
+        clear = { cmd.playlist_clear },
+    },
     list = {
         cmd.problems,
         _args = arguments.list,

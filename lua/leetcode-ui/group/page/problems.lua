@@ -51,6 +51,12 @@ local company = Button("Company", {
     on_press = cmd.company,
 })
 
+local playlist = Button("Playlist", {
+    icon = "󰲸",
+    sc = "l",
+    on_press = cmd.playlist,
+})
+
 local back = BackButton("menu")
 
 page:insert(Buttons({
@@ -60,6 +66,7 @@ page:insert(Buttons({
     daily,
     hot100,
     company,
+    playlist,
     back,
 }))
 

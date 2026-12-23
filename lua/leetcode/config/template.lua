@@ -108,6 +108,12 @@ local M = {
         show_stats = true, ---@type boolean
     },
 
+    playlist = {
+        replace_tab = true, ---@type boolean
+        wrap = false, ---@type boolean
+        skip_paid = true, ---@type boolean
+    },
+
     ---@type lc.picker
     picker = { provider = nil },
 
@@ -130,6 +136,8 @@ local M = {
         use_testcase = "U", ---@type string
         focus_testcases = "H", ---@type string
         focus_result = "L", ---@type string
+        next_question = "]q", ---@type string|string[]|false
+        prev_question = "[q", ---@type string|string[]|false
     },
 
     ---@type lc.highlights
